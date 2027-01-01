@@ -1,0 +1,118 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:ExportSettings.kt$ExportSettings$cw != null &amp;&amp; ch != null &amp;&amp; cw &gt; 0 &amp;&amp; ch &gt; 0</ID>
+    <ID>ComplexCondition:GlPreviewController.kt$GlPreviewController$g != null &amp;&amp; t != null &amp;&amp; (t.width != w || t.height != h)</ID>
+    <ID>ComplexCondition:OutputValidator.kt$OutputValidationPolicy$expectations.expectedDurationUs &gt; 0L &amp;&amp; durationForValidation &gt; 0L &amp;&amp; !withinTolerance &amp;&amp; withinHardLimit</ID>
+    <ID>ComplexCondition:OutputValidator.kt$OutputValidator$sampleTrack != trackIndex || sampleTimeUs &lt; 0L || sampleSize &lt;= 0L || sampleSize &gt; MAX_VALIDATION_SAMPLE_BYTES</ID>
+    <ID>CyclomaticComplexMethod:ExportBackendRouter.kt$ExportBackendRouter$fun route( project: EditorProject, caps: DeviceCapabilities?, settings: ExportSettings = ExportSettings(), ): ExportRoute</ID>
+    <ID>CyclomaticComplexMethod:FreezeFrameExtractor.kt$FreezeFrameExtractor$private fun decode( spec: ClipSpec, timelineUs: Long, rotationDegrees: Int, maxLongSidePx: Int, ): Bitmap?</ID>
+    <ID>CyclomaticComplexMethod:GlPreviewController.kt$GlPreviewController$private fun tick(presentNanos: Long)</ID>
+    <ID>CyclomaticComplexMethod:OutputValidator.kt$OutputValidationPolicy$fun evaluate( fileExists: Boolean, readable: Boolean, tracks: ExportTrackInfo, expectations: ExportExpectations, initialProblems: List&lt;String&gt; = emptyList(), ): ExportValidationResult</ID>
+    <ID>CyclomaticComplexMethod:PreviewAudioEngine.kt$PreviewAudioEngine$private fun loop()</ID>
+    <ID>CyclomaticComplexMethod:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$private fun run()</ID>
+    <ID>CyclomaticComplexMethod:TransportMachine.kt$TransportMachine$fun reduce(s: State, e: Event, durationUs: Long, livePosUs: Long = s.posUs): Out</ID>
+    <ID>CyclomaticComplexMethod:VideoFrameDecoder.kt$VideoFrameDecoder$fun renderFrameAt(sourceUs: Long, isCancelled: () -&gt; Boolean = { false }): Boolean</ID>
+    <ID>EmptyElseBlock:GlPreviewController.kt$GlPreviewController$if (clip.id !in blocked &amp;&amp; clip.id !in refused) settled = false</ID>
+    <ID>EmptyElseBlock:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$if (positioned) finished = true</ID>
+    <ID>LoopWithTooManyJumpStatements:CompositionExportInstrumentedTest.kt$CompositionExportInstrumentedTest$while</ID>
+    <ID>LoopWithTooManyJumpStatements:DiskCachePruner.kt$DiskCachePruner$for</ID>
+    <ID>LoopWithTooManyJumpStatements:EffectMath.kt$EffectMath$for</ID>
+    <ID>LoopWithTooManyJumpStatements:EffectTranslation.kt$EffectTranslation$for</ID>
+    <ID>LoopWithTooManyJumpStatements:ExportPreviewParityInstrumentedTest.kt$ExportPreviewParityInstrumentedTest$for</ID>
+    <ID>LoopWithTooManyJumpStatements:FreezeFrameExtractor.kt$FreezeFrameExtractor$while</ID>
+    <ID>LoopWithTooManyJumpStatements:InterleavedMuxWriter.kt$InterleavedMuxWriter$for</ID>
+    <ID>LoopWithTooManyJumpStatements:PreviewAudioEngine.kt$PreviewAudioEngine$while</ID>
+    <ID>LoopWithTooManyJumpStatements:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$while</ID>
+    <ID>LoopWithTooManyJumpStatements:SampleMedia.kt$SampleMedia$while</ID>
+    <ID>LoopWithTooManyJumpStatements:ThumbnailProvider.kt$ThumbnailProvider$for</ID>
+    <ID>LoopWithTooManyJumpStatements:WaveformProvider.kt$WaveformProvider$while</ID>
+    <ID>MaxLineLength:AllocatorSeekTest.kt$SeekPolicyTest$@Test fun scrub_mode_is_carried()</ID>
+    <ID>MaxLineLength:AllocatorSeekTest.kt$SeekPolicyTest$for (i in 1..40) { val a = d(r + 40_000, r, r + 100_000, SeekPolicy.Mode.SCRUB); assertTrue(a !is SeekPolicy.Action.FlushSeek); r += 40_000 }</ID>
+    <ID>MaxLineLength:CompositionExportService.kt$CompositionExportService$android.util.Log.i("ClipForgeExport", "video encode done: ${sink.samples} samples muxed of $totalFrames frames @ ${fps.display}fps")</ID>
+    <ID>MaxLineLength:DecoderBudgetTest.kt$DecoderBudgetTest$@Test fun never_below_one()</ID>
+    <ID>MaxLineLength:ExportBackends.kt$GlCompositionBackend$// Light on resources: encode at slightly lowered priority (not the starving background cgroup: decoder waits have timeouts) so the UI / other apps stay</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$appendLine("decoders=${decoders.size}: " + decoders.entries.joinToString { (id, d) -&gt; "$id[open=${d.isOpen} failed=${d.failed}]" })</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$appendLine("presented=$totalPresented dropped=$totalDropped audioUnderrunFrames=${audio.underrunFrames} audioCapped=${audio.cappedCount}")</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$appendLine("quality=${governor.quality} ceiling=${governor.ceiling} deviceMaxInstances=$deviceMaxInstances displayPeriod=${displayPeriodNanos / 1000}us")</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$appendLine("state=$machine pos=${clock.positionUs()}us dur=${durationUs}us clockPlaying=${clock.isPlaying} hardSnaps=${clock.hardSnaps}")</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$appendLine("tuning=${tuning.baseQuality.name} base editCap=${editTimeMaxFps}fps hardCap=${decoderHardCap} longSide&lt;=${tuning.longSideMax}")</ID>
+    <ID>MaxLineLength:GlPreviewController.kt$GlPreviewController$is Effect.PrimeFrame -&gt; { startingSince = SystemClock.uptimeMillis(); if (audioDirty) { audio.seek(fx.us); audioDirty = false } }</ID>
+    <ID>MaxLineLength:PacerGovernorMachineTest.kt$FramePacerTest$assertEquals(25 to 1, app.clipforge.core.model.timeline.FrameTimeMath.rational(25.0))</ID>
+    <ID>MaxLineLength:PacerGovernorMachineTest.kt$FramePacerTest$assertEquals(30000 to 1001, app.clipforge.core.model.timeline.FrameTimeMath.rational(29.97))</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine$for (i in 0 until PREFILL_BLOCKS) { mixBlock(nextFrame); t.write(out, 0, BLOCK * 2, AudioTrack.WRITE_BLOCKING); nextFrame += BLOCK }</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine$is Cmd.Pause -&gt; if (playing) { track?.pause(); playing = false; nextFrame = restartFrame + playedSinceRestart(track, trackBaseline, ts) }</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine$s.spec.endUs &lt;= posUs() || s.spec.startUs &gt; posUs() + 100_000L || (!f.seekPending &amp;&amp; (f.ring.headFrame() &gt;= needUntil || f.finished))</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$codec = MediaCodec.createDecoderByType(fmt.getString(MediaFormat.KEY_MIME)!!).also { it.configure(fmt, null, null, 0); it.start() }</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$val r = if (srcChannels &lt; 2) l else if (fb != null) fb.get(f * srcChannels + 1) else sb!!.get(f * srcChannels + 1) / 32768f</ID>
+    <ID>MaxLineLength:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$val rRaw = if (srcChannels &lt; 2) lRaw else if (fb != null) fb.get(f * srcChannels + 1) else sb!!.get(f * srcChannels + 1) / 32768f</ID>
+    <ID>MaxLineLength:PreviewExportConsistencyTest.kt$PreviewExportConsistencyTest$assertEquals("$fps fps frame timestamp", ((total - 1L) * 1_000_000L + fps / 2) / fps, ExportFrameGrid.frameTimeUs((total - 1).toLong(), fps, oneHourUs))</ID>
+    <ID>MaxLineLength:PreviewExportConsistencyTest.kt$PreviewExportConsistencyTest$assertTrue("$fps fps final frame stays inside the half-open duration", ExportFrameGrid.frameTimeUs((total - 1).toLong(), fps, oneHourUs) &lt; oneHourUs)</ID>
+    <ID>MaxLineLength:PreviewSimulationTest.kt$PreviewSimulationTest$is FrameSelector.Result.Show -&gt; { repeat(r.dropBefore) { dec.pending.removeFirst() }; dec.rendered = dec.pending.removeFirst() }</ID>
+    <ID>MaxLineLength:PreviewSimulationTest.kt$PreviewSimulationTest$plan.open.forEach { o -&gt; decoders[o.clip.id] = FakeDecoder(o.clip, o.clip.sourceInUs, frameUs); resident[o.clip.id] = Resident(o.clip, now, o.clip.sourceInUs); opens++ }</ID>
+    <ID>MaxLineLength:PreviewSimulationTest.kt$PreviewSimulationTest.FakeDecoder$fun decode(budget: Int)</ID>
+    <ID>MaxLineLength:PreviewTuningTest.kt$PreviewTuningTest$assertEquals(QualityGovernor.Quality.LOW, PreviewTuning.from(AppSettings.PreviewQuality.LOW, AppSettings.PerformanceMode.BATTERY).baseQuality)</ID>
+    <ID>MaxLineLength:PreviewTuningTest.kt$PreviewTuningTest$assertEquals(QualityGovernor.Quality.MEDIUM, PreviewTuning.from(AppSettings.PreviewQuality.LOW, AppSettings.PerformanceMode.BALANCED).baseQuality)</ID>
+    <ID>MaxLineLength:TimelineDurationParityTest.kt$TimelineDurationParityTest$TextTrack(id = "tt1", hidden = true, clips = withText(baseProject(), 8_000_000L, 9_000_000L).timeline.textTracks[0].clips)</ID>
+    <ID>MaxLineLength:WaveformProvider.kt$WaveformProvider$.</ID>
+    <ID>MayBeConst:GlPreviewController.kt$GlPreviewController.Companion$/** P2.11: the publish() sentinel that resets a sticky preview error to null. */ val CLEAR_ERROR: String? = "\u0000clear-error-sentinel"</ID>
+    <ID>ModifierOrder:FreezeFrameExtractor.kt$FreezeFrameExtractor$override open suspend</ID>
+    <ID>NestedBlockDepth:AacTrackEncoder.kt$AacTrackEncoder$private fun queueSilenceInput(firstInputIdx: Int, fromUs: Long, toUs: Long): Boolean</ID>
+    <ID>NestedBlockDepth:AacTrackEncoder.kt$AacTrackEncoder.Companion$fun openEncoder(): MediaCodec</ID>
+    <ID>NestedBlockDepth:CompositionExportInstrumentedTest.kt$CompositionExportInstrumentedTest$private fun generateSampleVideo(seconds: Int = 2, fps: Int = 30): File</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$fun exportProject( project: EditorProject, settings: ExportSettings, output: File, onProgress: (Float) -&gt; Unit = {}, isCancelled: () -&gt; Boolean = { false }, ): ExportOutcome</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun drainEncoder( encoder: MediaCodec, sink: VideoMuxSink, endOfStream: Boolean, ): EncodeOutcome</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun drainEncoder( encoder: MediaCodec, sink: VideoSink, endOfStream: Boolean, ): EncodeOutcome</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun encodeVideo( project: EditorProject, plan: TimelineRenderPlan, settings: ExportSettings, width: Int, height: Int, durationUs: Long, onProgress: (Float) -&gt; Unit, isCancelled: () -&gt; Boolean, sink: VideoSink, ): EncodeOutcome</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun encodeVideo( project: EditorProject, plan: TimelineRenderPlan, settings: ExportSettings, width: Int, height: Int, durationUs: Long, output: File, onProgress: (Float) -&gt; Unit, isCancelled: () -&gt; Boolean, ): EncodeOutcome</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun openAacEncoder(): MediaCodec</ID>
+    <ID>NestedBlockDepth:CompositionExportService.kt$CompositionExportService$private fun queueSilenceInput( audioEncoder: MediaCodec, firstInputIdx: Int, fromUs: Long, toUs: Long, drain: () -&gt; Unit, )</ID>
+    <ID>NestedBlockDepth:CompositionRenderer.kt$CompositionRenderer$fun renderComposited( layers: List&lt;Pair&lt;RenderScene.Layer, LayerTexture&gt;&gt;, oes: OesCompositionRenderer, targetFbo: Int, width: Int, height: Int, pool: FboPool, background: FloatArray? = null, )</ID>
+    <ID>NestedBlockDepth:ExportPreviewParityInstrumentedTest.kt$ExportPreviewParityInstrumentedTest$private fun awaitPreviewFrames( orchestrator: CompositionOrchestrator, decoders: Map&lt;String, PreviewVideoDecoder&gt;, timeline: PreviewTimeline, timeUs: Long, )</ID>
+    <ID>NestedBlockDepth:ExportPreviewParityInstrumentedTest.kt$ExportPreviewParityInstrumentedTest$private fun decodeExportedFrameAt(mp4: File, timeUs: Long): Bitmap</ID>
+    <ID>NestedBlockDepth:FreezeFrameExtractor.kt$FreezeFrameExtractor$private fun Image.copyToBitmap(): Bitmap</ID>
+    <ID>NestedBlockDepth:FreezeFrameExtractor.kt$FreezeFrameExtractor$private fun decode( spec: ClipSpec, timelineUs: Long, rotationDegrees: Int, maxLongSidePx: Int, ): Bitmap?</ID>
+    <ID>NestedBlockDepth:MediaProber.kt$MediaProber$fun deviceCapabilities(): DeviceCapabilities</ID>
+    <ID>NestedBlockDepth:MediaProber.kt$MediaProber$override fun deviceCapabilities(): DeviceCapabilities</ID>
+    <ID>NestedBlockDepth:OutputValidator.kt$OutputValidator$private fun inspectTracks( uri: Uri, file: File?, problems: MutableList&lt;String&gt;, ): ExportTrackInfo</ID>
+    <ID>NestedBlockDepth:PreviewAudioEngine.kt$PreviewAudioEngine$private fun loop()</ID>
+    <ID>NestedBlockDepth:PreviewAudioEngine.kt$PreviewAudioEngine.SourceFeeder$private fun run()</ID>
+    <ID>NestedBlockDepth:PreviewSimulationTest.kt$PreviewSimulationTest$@Test fun ten_clip_timeline_plays_with_bounded_decoders_and_no_black_frames()</ID>
+    <ID>NestedBlockDepth:PreviewTuningTest.kt$PreviewTuningTest$@Test fun device_caps_fold_is_redundant_with_decoder_budget_compute()</ID>
+    <ID>NestedBlockDepth:SampleMedia.kt$SampleMedia$fun generateVideo(context: Context, seconds: Int = 2, fps: Int = 30): File</ID>
+    <ID>NestedBlockDepth:ThumbnailProvider.kt$ThumbnailProvider$fun thumbnails( uriString: String, timesUs: List&lt;Long&gt;, widthPx: Int = DEFAULT_WIDTH, isActive: () -&gt; Boolean = { true }, onFrame: (timeUs: Long, bitmap: Bitmap) -&gt; Unit, )</ID>
+    <ID>NestedBlockDepth:ThumbnailProvider.kt$ThumbnailProvider$override fun thumbnails( uriString: String, timesUs: List&lt;Long&gt;, widthPx: Int, isActive: () -&gt; Boolean, onFrame: (timeUs: Long, bitmap: Bitmap) -&gt; Unit, )</ID>
+    <ID>NestedBlockDepth:TransformerExportService.kt$TransformerExportService.Companion$fun crossTrackOverlapsStatic( segments: List&lt;TimelineRenderPlan.Segment&gt;, ): List&lt;TimelineRenderPlan.Segment&gt;</ID>
+    <ID>NestedBlockDepth:VideoFrameDecoder.kt$VideoFrameDecoder$fun renderFrameAt(sourceUs: Long, isCancelled: () -&gt; Boolean = { false }): Boolean</ID>
+    <ID>NestedBlockDepth:WaveformProvider.kt$WaveformProvider$private fun decodeToPcmPeaks( extractor: MediaExtractor, format: MediaFormat, mime: String, durationUs: Long, buckets: Int, startUs: Long = 0L, isActive: () -&gt; Boolean = { true }, ): FloatArray</ID>
+    <ID>NewLineAtEndOfFile:CompositionExportService.kt$app.clipforge.media.rendering.gl.CompositionExportService.kt</ID>
+    <ID>ReturnCount:CompositionExportService.kt$CompositionExportService$fun exportProject( project: EditorProject, settings: ExportSettings, output: File, onProgress: (Float) -&gt; Unit = {}, isCancelled: () -&gt; Boolean = { false }, ): ExportOutcome</ID>
+    <ID>ReturnCount:CompositionExportService.kt$CompositionExportService$private fun encodeVideo( project: EditorProject, plan: TimelineRenderPlan, settings: ExportSettings, width: Int, height: Int, durationUs: Long, onProgress: (Float) -&gt; Unit, isCancelled: () -&gt; Boolean, sink: VideoSink, ): EncodeOutcome</ID>
+    <ID>ReturnCount:CompositionExportService.kt$CompositionExportService$private fun encodeVideo( project: EditorProject, plan: TimelineRenderPlan, settings: ExportSettings, width: Int, height: Int, durationUs: Long, output: File, onProgress: (Float) -&gt; Unit, isCancelled: () -&gt; Boolean, ): EncodeOutcome</ID>
+    <ID>SwallowedException:CompositionExportService.kt$CompositionExportService$e: CancellationException</ID>
+    <ID>SwallowedException:MediaProber.kt$MediaProber$e: IOException</ID>
+    <ID>SwallowedException:OutputValidator.kt$OutputValidator$e: Exception</ID>
+    <ID>SwallowedException:PreviewVideoDecoder.kt$PreviewVideoDecoder$e: IllegalStateException</ID>
+    <ID>SwallowedException:WaveformProvider.kt$WaveformProvider$e: Exception</ID>
+    <ID>TooManyFunctions:ExportFrameGrid.kt$ExportFrameGrid</ID>
+    <ID>TooManyFunctions:GlPreviewController.kt$GlPreviewController : PreviewController</ID>
+    <ID>TooManyFunctions:PreviewController.kt$PreviewController</ID>
+    <ID>TooManyFunctions:RenderScene.kt$RenderScene</ID>
+    <ID>UnusedParameter:CompositionOrchestrator.kt$CompositionOrchestrator$renderPlan: TimelineRenderPlan</ID>
+    <ID>UnusedParameter:RenderScene.kt$RenderScene$layer: CompositionEngine.Layer</ID>
+    <ID>UnusedParameter:RenderScene.kt$RenderScene$t: app.clipforge.core.model.project.TransitionInstance</ID>
+    <ID>UnusedPrivateProperty:AllocatorSeekTest.kt$SeekPolicyTest$i</ID>
+    <ID>UnusedPrivateProperty:ExportSettings.kt$ExportSettings$val bits = width.toDouble() * height * effectiveNominalFps.coerceAtLeast(1) * quality.bitsPerPixel</ID>
+    <ID>UnusedPrivateProperty:PreviewSimulationTest.kt$PreviewSimulationTest$v</ID>
+    <ID>UnusedPrivateProperty:PreviewSimulationTest.kt$PreviewSimulationTest$val shown = HashMap&lt;String, Long&gt;()</ID>
+    <ID>UnusedPrivateProperty:TextRenderer.kt$TextRenderer$context: Context</ID>
+    <ID>UnusedPrivateProperty:VideoFrameDecoder.kt$VideoFrameDecoder$private val speed: Double = 1.0</ID>
+    <ID>UseCheckOrError:AacTrackEncoder.kt$AacTrackEncoder.Companion$throw IllegalStateException("No AAC encoder accepted the audio format (${AacEncoderPlan.summarize(failures)})")</ID>
+    <ID>UseCheckOrError:CompositionExportService.kt$CompositionExportService$throw IllegalStateException("No AAC encoder accepted the audio format (${AacEncoderPlan.summarize(failures)})")</ID>
+    <ID>VariableNaming:ExportEngineTest.kt$ExportEngineTest$private val G = ExportBackendRouter.Backend.GL_COMPOSITION</ID>
+    <ID>VariableNaming:ExportEngineTest.kt$ExportEngineTest$private val T = ExportBackendRouter.Backend.TRANSFORMER</ID>
+    <ID>VariableNaming:PreviewTuningTest.kt$PreviewTuningTest$private val M = AppSettings.PerformanceMode.values()</ID>
+    <ID>VariableNaming:PreviewTuningTest.kt$PreviewTuningTest$private val Q = AppSettings.PreviewQuality.values()</ID>
+  </CurrentIssues>
+</SmellBaseline>

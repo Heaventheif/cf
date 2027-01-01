@@ -1,0 +1,121 @@
+# Manual only. Builds the release APK, signs it with the repository secrets and publishes it
+# as a GitHub Release. The tag is v<versionName> (from app/build.gradle.kts); if that tag
+# already exists, .1, .2, ... is appended (v3.2 -> v3.2.1 -> v3.2.2).
+# Gradle never sees the secrets: it builds an unsigned APK, which apksigner signs afterwards.
+name: release-apk
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: Run unit tests before building
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BUILD_TOOLS: '36.0.0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Fails in seconds, not after the build, if a secret is missing or wrong.
+      - name: Check signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Secret $name is missing"; exit 1; fi
+          done
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/release.p12"
+          keytool -list -storetype PKCS12 -keystore "$RUNNER_TEMP/release.p12" \
+            -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null \
+            || { echo "::error::Cannot open the keystore: check KEYSTORE_BASE64, KEYSTORE_PASSWORD and KEY_ALIAS"; exit 1; }
+          rm "$RUNNER_TEMP/release.p12"
+
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS"'
+
+      # The SAME runner as verify.yml: every module suite (core-ui and app included — the
+      # hand-written task list skipped both) with real XML counts per suite.
+      - name: Unit tests
+        if: ${{ inputs.run_tests }}
+        run: python3 Tests/run-tests.py
+
+      - name: Build unsigned release APK
+        # R8 runs out of the 1 GB set in gradle.properties (kept small for local machines).
+        run: bash ./gradlew --no-daemon -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" :app:assembleRelease
+
+      - name: Align, sign and verify
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          keystore="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$keystore"' EXIT
+          (umask 077; printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$keystore")
+          mkdir -p dist
+          apk="dist/clipforge-release-${GITHUB_RUN_NUMBER}.apk"
+          "$tools/zipalign" -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" sign \
+            --ks "$keystore" --ks-type PKCS12 \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$tools/apksigner" verify --print-certs "$apk"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: clipforge-release-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          base=$(grep -m1 'versionName = ' app/build.gradle.kts | sed -E 's/.*"([^"]+)".*/\1/')
+          if [ -z "$base" ]; then echo "::error::Cannot read versionName from app/build.gradle.kts"; exit 1; fi
+          tag="v${base}"
+          n=0
+          while git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null 2>&1; do
+            n=$((n + 1))
+            tag="v${base}.${n}"
+          done
+          echo "Publishing release ${tag}"
+          mkdir -p release-assets
+          cp dist/clipforge-release-*.apk "release-assets/clipforge-${tag}.apk"
+          gh release create "$tag" "release-assets/clipforge-${tag}.apk" \
+            --target "$GITHUB_SHA" \
+            --title "ClipForge ${tag}" \
+            --generate-notes
+
+      # Needed to decode crash stack traces from the shrunk APK.
+      - name: Upload R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: r8-mapping
+          path: app/build/outputs/mapping/release/mapping.txt
+          retention-days: 90

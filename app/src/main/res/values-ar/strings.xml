@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ClipForge</string>
+    <string name="export_channel_name">تقدّم التصدير</string>
+    <string name="export_notification_title">جارٍ تصدير الفيديو</string>
+    <string name="export_cancel">إلغاء</string>
+</resources>

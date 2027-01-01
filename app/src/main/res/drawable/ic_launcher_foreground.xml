@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimal film-cut glyph: two frames with a slash, emerald accent -->
+    <path
+        android:fillColor="#2ECC71"
+        android:pathData="M30,36 L48,36 A2,2 0 0 1 50,38 L50,70 A2,2 0 0 1 48,72 L30,72 A2,2 0 0 1 28,70 L28,38 A2,2 0 0 1 30,36 Z M58,36 L76,36 A2,2 0 0 1 78,38 L78,70 A2,2 0 0 1 76,72 L58,72 A2,2 0 0 1 56,70 L56,38 A2,2 0 0 1 58,36 Z M33,42 L45,42 L45,46 L33,46 Z M33,50 L45,50 L45,54 L33,54 Z M33,58 L45,58 L45,62 L33,62 Z M61,42 L73,42 L73,46 L61,46 Z M61,50 L73,50 L73,54 L61,54 Z M61,58 L73,58 L73,62 L61,62 Z" />
+    <path
+        android:strokeColor="#2ECC71"
+        android:strokeWidth="3"
+        android:pathData="M36,76 L72,32" />
+</vector>
