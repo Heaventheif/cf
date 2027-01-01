@@ -1,6 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ClipForge</string>
-    <string name="export_channel_name">Export progress</string>
-    <string name="export_notification_title">Exporting video</string>
-    <string name="export_cancel">Cancel</string>
+    <string name="app_name">FS MEDIA</string>
+
+    <string name="about">حول التطبيق</string>
+
+    <string name="section_audio">الصوتيات</string>
+    <string name="section_video">الفيديوهات</string>
+    <string name="history">سجل التشغيل</string>
+    <string name="settings">الإعدادات</string>
+
+        <string name="mini_player_dismiss">إيقاف التشغيل وإخفاء المشغّل</string>
+
+    <string name="action_share">مشاركة الملف</string>
+
+    <string name="rename_title">إعادة تسمية الملف</string>
+    <string name="rename_label">اسم الملف الجديد</string>
+    <string name="rename_done">تمت إعادة التسمية إلى «%1$s»</string>
+    <string name="player_connect_failed">تعذّر الاتصال بالمشغّل</string>
+    <string name="player_reconnect">إعادة الاتصال</string>
+    <string name="play_start_failed">تعذّر بدء التشغيل الآن — انتظر اكتمال تهيئة المشغّل ثم أعد المحاولة</string>
+        <string name="rename_extension_changed">لا يمكن تغيير امتداد الحاوية عند إعادة التسمية — احتفظ بالامتداد الأصلي أو أنشئ نسخة محوّلة</string>
+    <string name="rename_failed">تعذّرت إعادة تسمية الملف</string>
+    <string name="rename_same_name">الاسم الجديد مطابق للاسم الحالي</string>
+    <string name="rename_bad_name">الاسم غير صالح — تجنّب / و \\ والاسم الفارغ</string>
+
+    <string name="delete_title">حذف الملف؟</string>
+    <string name="delete_text">سيُحذف «%1$s» نهائياً من الجهاز. لا يمكن التراجع.</string>
+    <string name="delete_path_hint">النسخة التي ستُحذف: %1$s</string>
+    <string name="delete_many_copies_hint">بعض التحديدات تجمع نسخاً مكررة مخفية. وسّع «إظهار النسخ المكررة» أولاً لتعرف أي مسارات ستُحذف.</string>
+    <string name="delete_failed">تعذر حذف الملف</string>
+    <string name="delete_cancelled">أُلغي الحذف</string>
+
+    <string name="perm_title">الوصول إلى كل الملفات</string>
+    <string name="perm_text">يحتاج التطبيق إلى إذن «الوصول إلى كل الملفات» لعرض مكتبتك وقراءة ملفات الترجمة المجاورة للفيديو تلقائياً. يُستخدم الوصول على جهازك فقط.</string>
+    <string name="perm_grant">منح الإذن</string>
+
+    <string name="play">تشغيل</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="next">التالي</string>
+    <string name="previous">السابق</string>
+
+    <string name="prefs_import_failed">تعذّر استعادة إعدادات الفيديو المحفوظة سابقاً — قد تظهر القيم الافتراضية. ستُعاد المحاولة عند فتح التطبيق مجدداً</string>
+    <string name="scan_partial">تعذّر مسح بعض مصادر المكتبة — قد تكون النتائج ناقصة</string>
+
+    <string name="error_title">تعذر التشغيل</string>
+    <string name="error_format">صيغة غير مدعومة أو ملف تالف</string>
+    <string name="error_remote_media">روابط الشبكة (http/https) غير مدعومة — «%1$s» — يشغّل هذا التطبيق الوسائط المحلية فقط</string>
+    <string name="error_video_decoder">جهازك لا يدعم فك ترميز فيديو هذا الملف (مثل HEVC بعمق 10 بت). يتم تشغيل الصوت فقط. للحصول على الصورة حوّل الملف إلى H.264 بعمق 8 بت.</string>
+    <string name="error_decoder">تعذّر فك ترميز هذا الملف على هذا الجهاز. جرّب نسخة أخرى من الملف بصوت AAC وفيديو H.264.</string>
+    <string name="unsupported_title">صيغة غير مدعومة</string>
+    <string name="unsupported_video">صيغة الفيديو غير مدعومة على هذا الجهاز: %1$s</string>
+        <string name="unsupported_file">الملف «%1$s» لا يبدو ملف وسائط مدعوماً — تعذّر التحقق من محتواه</string>
+<string name="error_access">لا يمكن الوصول إلى الملف — قد يكون الإذن قد سُحب</string>
+    <string name="ok">موافق</string>
+
+    <string name="transcode_running">جارٍ تحويل الصوت غير المدعوم للتشغيل…</string>
+
+    <string name="delete_many_title">حذف %1$d ملف؟</string>
+    <string name="delete_many_text">ستُحذف الملفات المحددة نهائياً من الجهاز (وكل ملفات المجلدات المحددة). لا يمكن التراجع.</string>
+    <string name="list_separator">"، "</string>
+
 </resources>
