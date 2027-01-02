@@ -1,66 +1,51 @@
-# REPORT — FS Media, ffmedia3 decoders variant
+# ClipForge — project report
 
-Index and dashboard. Each fact lives in its owning file (ARCHITECTURE.md, ISSUES.md,
-VERIFICATION.md, CHANGES.md, HISTORY.md, PITFALLS.md); this page summarizes and links.
-
-## Current phase
-
-2027-01-02 — FFMedia3 decoders in FS Media. Deliverable: the source archive
-`fs_media-1.8.4-ffmedia3.zip` (whole source tree, `Tests/`, `documents/`).
+**Current phase:** Editor UX redesign (phone-first, contextual tools, stable preview, single add button) — 2027-01-02.
 
 ## True now
 
-- The four FFMedia3 modules the player needs are vendored as source under `ffmedia3/`
-  (ARCHITECTURE.md D-1, D-2), build with the app's toolchain and depend on no app module
-  (`python3 tools/check_architecture.py` → `Architecture OK (28 modules)`).
-- `PlayerFactory` builds Media3 media sources with FFmpeg's demuxers as the fallback extractors
-  and a `PitchRenderersFactory` that composes FFMedia3's audio/video decoders behind the platform
-  decoders (`AUTO`) or ahead of them for the track type on the fallback rebuild path (D-3 to D-6).
-- The fallback gates are per native library: `PlayerFactory.isFfmpegAudioAvailable()` /
-  `isFfmpegVideoAvailable()`; both answer false until the native libraries are built.
-- `:media:player` (with the vendored modules and all of its dependencies) and `:feature:about`
-  compile (L2, VERIFICATION.md row 5); the new `FfmpegDecoderWiringTest` and the existing
-  `Dav1dRegistrationTest` pass under Robolectric (8 tests, 0 failures, row 6).
-- A pre-existing bug was found by those tests and fixed: the subtitle-delay wrapper
-  `OffsetTextRenderer` also wrapped the video and audio renderers, shifting their render
-  position (BUG-1, JVM VERIFIED; device check DEV-3).
-- FFmpeg LGPL-2.1 text and the FFMedia3 entry are in the About screen; `THIRD_PARTY_NOTICES.md`,
-  `README.md` and the CI workflow cover the native build.
+- The editor is laid out in three vertical zones; the preview is the only elastic one and keeps
+  its size while the timeline or a tool sheet is shown (see `ARCHITECTURE.md` D-UX-01).
+- One add button (first strip cell while nothing is selected, also the empty-project action) adds
+  video, photo, text, a subtitle file or music; overlays, stickers, draw, cutout and
+  audio-from-video sit in the same sheet's secondary row (D-UX-02).
+- The tool strip shows only the tools of the selected clip's kind (or the project tools), in equal
+  cells that never scroll or overlap; the overflow cell opens a grouped "More" grid (D-UX-03).
+- On-canvas frames and handles appear only while the Transform tool is open; tapping a movable
+  layer on the preview opens it, tapping the main video merely selects it (D-UX-04).
+- Timeline zoom is a `− 100% +` stepper in the timeline header; the percentage fits the whole
+  project (D-UX-05).
+- Transform sliders keep the clip's crop and flip (BUG-01 fixed in code, JVM verified).
+- Long tool panels fold: audio (volume first, fades / effects folded), blend & mask (four folded
+  groups), trim (frame nudges folded); the text panel shows three visible segments (D-UX-07).
+- `:feature`, `:core-ui` and `:app` compile, detekt adds no finding, `depCheck` / `boundaryCheck`
+  pass, and 104 JVM tests in 12 editor classes pass (`VERIFICATION.md`).
 
 ## Not true / unverified
 
-- No FFmpeg native library was built here (no NDK/meson in the sandbox): nothing was decoded
-  through FFmpeg, the recipe with NDK 28 was not executed (NATIVE-1, RISK-1, ENV-1), and the
-  fallback on a real decoder failure, the demuxer fallback and the delay fix are unverified on a
-  device (DEV-1, DEV-2, DEV-3).
-- The JVM test package was not run as designed — `Tests/run-tests.py` is missing (TEST-1); the
-  two classes ran through a scratch overlay, the other 12 player test classes only compiled.
-- Dependency verification stays strict in the delivered tree, but the recorded hash of at least
-  one POM no longer matches today's Maven Central (ENV-2, pre-existing): a clean build elsewhere
-  may stop there until the metadata is regenerated.
-- No APK/AAB, lint, R8 or signing step was run (not authorized).
+- No device or emulator run: layout on real phones, RTL rendering, touch behaviour of the strip
+  and sheets, and the preview's visual stability are **NOT VERIFIED** (`ISSUES.md` DEV-01…DEV-05).
+- No APK/AAB was built, installed or signed (not requested).
+- The full test suites of every module were not re-run; only the 12 editor classes listed in
+  `VERIFICATION.md` were executed against the changed code.
+- The pre-existing files touched by this phase already failed the ktfmt check before the change
+  and still do (advisory policy); the new files conform (`VERIFICATION.md`).
 
 ## Work units
 
-| ID | Unit | Status | Evidence |
-|---|---|---|---|
-| WU-1 | Vendor FFMedia3 (four modules, scripts, docs, licences; unit tests moved to `Tests/`) | DONE | L1: VERIFICATION.md rows 1, 2, 4 |
-| WU-2 | Player wiring (`PlayerFactory`, `PitchRenderersFactory`, `PlayerEngineHost`) | DONE (L2) | rows 5, 6; device items DEV-1, DEV-2 |
-| WU-3 | Build integration (settings, catalog, architecture checker, gitignore, CI step) | DONE (L1) | rows 1–3 |
-| WU-4 | Notices, About screen, README | DONE (L2 compile, L1 XML) | row 5 |
-| WU-5 | Tests: `FfmpegDecoderWiringTest`, library tests moved, `Tests/manifest.json` | two classes DONE; package BLOCKED (TEST-1) | row 6 |
-| WU-6 | BUG-1: `OffsetTextRenderer` wraps text renderers only | JVM VERIFIED | row 6; device DEV-3 |
-| WU-7 | Report set under `documents/` | DONE | — |
-| WU-8 | Source archive | DONE | row 11 |
+| ID | Unit | Status |
+|---|---|---|
+| WU-1 | Tool catalog (`EditorToolCatalog`): kind → tools, strip fitting, groups | DONE |
+| WU-2 | Contextual strip, "More" grid, add sheet (`EditorToolStrip`, `AddTarget`) | DONE |
+| WU-3 | Fixed-zone layout, timeline header, transport row (`EditorScreen`, `EditorLayout`, `TimelineHeader`) | DONE |
+| WU-4 | Preview: handles only in Transform, preview tap rule, crop-safe sliders (`PipHandleOverlay`, `EditorPreviewStage`, `TransformPanel`, `EditorViewModel`) | DONE (JVM verified; device check open → DEV-01) |
+| WU-5 | Strings (EN + AR), report set, tests | DONE |
+| WU-6 | Pass 2: folding sections, simpler audio / layers / trim / subtitles / text panels | DONE (JVM verified; device check open → DEV-05) |
 
 ## Top blockers
 
-1. NATIVE-1 / ENV-1 — build the native libraries (NDK 28.2.13676358, meson/ninja) before
-   expecting FFmpeg playback; recipe in `README.md`.
-2. DEV-1, DEV-2, DEV-3 — device verification of the fallback, the demuxer fallback and the delay fix.
-3. TEST-1 — restore the test runner; ENV-2 — regenerate the verification metadata.
+- Device verification (`DEV-01`…`DEV-05`) needs a phone or emulator running Android 16 (minSdk 36).
 
 ## Links
 
-[ARCHITECTURE.md](ARCHITECTURE.md) · [ISSUES.md](ISSUES.md) · [VERIFICATION.md](VERIFICATION.md) ·
-[CHANGES.md](CHANGES.md) · [HISTORY.md](HISTORY.md) · [PITFALLS.md](PITFALLS.md)
+`ARCHITECTURE.md` · `ISSUES.md` · `PITFALLS.md` · `VERIFICATION.md` · `CHANGES.md` · `HISTORY.md`

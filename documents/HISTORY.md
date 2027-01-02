@@ -1,17 +1,26 @@
-# HISTORY — dated phase log
+# ClipForge — history
 
-Append-only. One line per closed issue (ID, component, finding, fix, evidence) and per phase.
+Append-only. One entry per phase; facts are never rewritten.
 
-## 2027-01-02 — Phase: FFMedia3 decoders in FS Media
+## 2027-01-02 — Editor UX redesign (phone-first)
 
-- Source base: the uploaded `fs media.zip` (FS MEDIA 1.8.4, baseVersionCode 41) plus the uploaded
-  `ffmedia3.zip` (FFMedia3 0.2.0); no earlier `documents/` set existed in the delivered source
-  (ISSUES.md DOC-2), so this phase starts the log.
-- Work: vendored FFMedia3's common, extractor, audio and video modules under `ffmedia3/` (D-1, D-2); wired the FFmpeg audio/video decoders and the demuxer fallback into `PlayerFactory`/`PitchRenderersFactory` (D-3 to D-6); build integration (settings, catalog, architecture
-  checker, CI step; native recipe in README); notices and About screen; tests; this report set. See CHANGES.md.
-- Verification snapshot: see VERIFICATION.md (current rows)
-- Closed issues: RISK-2 (archived below); the rest stay in ISSUES.md.
+- **Scope:** simpler, phone-sized editor: stable preview, contextual tool strip per clip kind,
+  one add button (video / photo / text / subtitle file / music), zoom as `− 100% +`, on-canvas
+  frames only while transforming, crop-safe transform sliders.
+- **Changed:** 9 new source files, 7 modified, 1 deleted (`EditorToolBar.kt`), 10 strings ×2
+  locales, 3 test classes — see `CHANGES.md`.
+- **Verified:** L1 (detekt no new finding, ktfmt on new files, depCheck, boundaryCheck) and L2
+  (feature + app compile, 82 JVM tests / 9 editor classes) — `VERIFICATION.md`. L3–L5 not run.
+- **Closed this phase:** BUG-01 (transform sliders dropped crop / flip) — fixed in
+  `TransformPanel.live()`, evidence `PanelRoundFixesTest` 7/7 and V-08.
+- **Open:** DEV-01…DEV-04 (device checks), DEBT-01…03, TEST-01 — `ISSUES.md`.
 
-## Archive of closed issues
+## 2027-01-02 — Editor UX redesign, pass 2 (folded panels)
 
-- RISK-2 — vendored modules pinned to the app's versions (Media3 1.11.1 instead of the library's 1.11.2, Kotlin 2.3.21/AGP 9 instead of 2.2.21/AGP 8.13, compileSdk 37 instead of 36) — compile against these versions was the open risk — fixed by nothing (the pins are deliberate, ARCHITECTURE.md D-7) and verified by compilation of the four modules (VERIFICATION.md row 5); runtime compatibility of the 1.11.1 API surface stays a device matter (DEV-1).
+- **Scope:** simpler tool panels: `StudioCollapsibleSection` (core-ui), audio panel without
+  add buttons and with folded fades / effects, four folded groups in blend & mask, folded
+  frame nudges in trim, subtitles panel without the import button, text panel as three visible
+  segments; four unreferenced strings removed.
+- **Verified:** L1 (detekt on core-ui + feature, ktfmt on the new test) and L2 (compile, 104
+  JVM tests / 12 editor classes) — `VERIFICATION.md` V-12…V-16. L3–L5 not run.
+- **Open:** DEV-01…DEV-05, DEBT-02, DEBT-03, TEST-01 — `ISSUES.md`.

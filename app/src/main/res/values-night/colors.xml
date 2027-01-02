@@ -1,0 +1,5 @@
+<resources>
+    <!-- Dark-system window / splash: the dark theme's canvas (Studio Graphite). -->
+    <color name="window_background">#0B0D10</color>
+    <color name="splash_background">#0B0D10</color>
+</resources>

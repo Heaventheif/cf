@@ -1,0 +1,53 @@
+# Compiles and tests only. It never packages, signs or publishes an APK/AAB.
+#
+# Supply-chain notes: every action is referenced by its major tag. Pinning to the commit SHA
+# of that tag (and updating it through Dependabot/Renovate) is the recommended hardening — the
+# SHA must be copied from the release page of the exact version, never guessed, which is why
+# this file keeps the tags until the maintainers pin them. The checkout step does not persist
+# credentials into the working tree.
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK 36
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"'
+      # The project's own runner: EVERY module suite (core-model, core-ui, media, data, feature,
+      # app), one Gradle invocation per module, real XML counts per suite — the old workflow ran
+      # four suites and only compiled core-ui/app. --compile-androidtest also compiles the
+      # instrumentation tests so a GL/instrumented test that stops compiling fails here, not on
+      # a device. JVM passes are NOT device passes (documents/VERIFICATION.md, DEV-6).
+      - name: Test every module suite (project runner)
+        run: python3 Tests/run-tests.py --compile-androidtest
+      # Architecture, module-boundary, dependency and quality gates (ktfmt + detekt) — none of
+      # these ran in CI before.
+      - name: Architecture, boundary, dependency and quality gates
+        run: >
+          bash ./gradlew --no-daemon --continue
+          archCheck boundaryCheck depCheck qualityCheck
+      - name: Keep test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/tests/**
+            **/build/test-results/**

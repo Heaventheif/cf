@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:RoomProjectRepository.kt$RoomProjectRepository$private suspend fun persistUndoHistory(projectId: String)</ID>
+    <ID>FunctionOnlyReturningConstant:ProjectArchiveSecurityTest.kt$ProjectArchiveSecurityTest$private fun validJson()</ID>
+    <ID>LongParameterList:RoomProjectRepository.kt$RoomProjectRepository$( context: Context?, private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO), /** The composition root's prebuilt database (Phase 1.2); null in tests with injected DAOs. */ private val injectedDatabase: ClipForgeDatabase? = null, private val injectedStore: AtomicProjectStore? = null, private val injectedProjectDao: ProjectDao? = null, private val injectedMediaRefDao: MediaRefDao? = null, // Test seam: the undo-history DAO (the edit_snapshots table). private val injectedUndoHistoryDao: UndoHistoryDao? = null, // Seams: cover rendering (implemented in :media, passed by the composition root; null // in JVM tests or when generation is disabled) and the covers directory (injected by tests; // filesDir/projects otherwise). private val coverRenderer: ProjectCoverRenderer? = null, private val injectedCoversDir: File? = null, /** Diagnostics sink. The default swallows the "not mocked" throw of plain JVM tests. */ private val logger: (String, Throwable?) -&gt; Unit = { message, error -&gt; runCatching { android.util.Log.w("ClipForgeRepo", message, error) } }, /** Dispatcher for blocking file I/O; tests inject a TestDispatcher for determinism. */ private val ioDispatcher: kotlinx.coroutines.CoroutineDispatcher = Dispatchers.IO, )</ID>
+    <ID>LoopWithTooManyJumpStatements:PersistedUndoTracker.kt$PersistedUndoTracker$while</ID>
+    <ID>LoopWithTooManyJumpStatements:RoomProjectRepository.kt$RoomProjectRepository$for</ID>
+    <ID>NestedBlockDepth:ProjectArchiver.kt$ProjectArchiveIO$fun read(input: InputStream, limits: Limits = Limits()): ArchiveContents</ID>
+    <ID>NestedBlockDepth:ProjectArchiver.kt$ProjectArchiveIO$fun readStreaming( input: InputStream, limits: Limits = Limits(), mediaSink: (name: String, entry: BoundedEntry) -&gt; Long, ): String</ID>
+    <ID>NestedBlockDepth:ProjectArchiver.kt$ProjectArchiveIO$fun write( projectJson: String, media: List&lt;MediaSource&gt;, output: OutputStream, skipped: MutableList&lt;String&gt; = mutableListOf(), ): Int</ID>
+    <ID>NestedBlockDepth:RoomProjectRepository.kt$RoomProjectRepository$private suspend fun persistUndoHistory(projectId: String)</ID>
+    <ID>SwallowedException:AtomicProjectStore.kt$AtomicProjectStore$e: app.clipforge.core.model.serialization.ProjectVersionException</ID>
+    <ID>SwallowedException:ProjectArchiveIOTest.kt$ProjectArchiveIOTest$e: IllegalArgumentException</ID>
+    <ID>SwallowedException:ProjectArchiveSecurityTest.kt$ProjectArchiveSecurityTest$e: Exception</ID>
+    <ID>SwallowedException:ProjectArchiver.kt$ProjectArchiveIO$e: Exception</ID>
+    <ID>SwallowedException:RoomProjectRepository.kt$RoomProjectRepository$e: Exception</ID>
+    <ID>SwallowedException:RoomProjectRepositoryInitialSetupTest.kt$RoomProjectRepositoryInitialSetupTest$e: IOException</ID>
+    <ID>SwallowedException:RoomProjectRepositoryIntegrityTest.kt$RoomProjectRepositoryIntegrityTest$e: IOException</ID>
+    <ID>SwallowedException:RoomProjectRepositoryOpenFlushFailureTest.kt$RoomProjectRepositoryOpenFlushFailureTest$e: IOException</ID>
+    <ID>ThrowsCount:ProjectArchiver.kt$ProjectArchiveIO$fun read(input: InputStream, limits: Limits = Limits()): ArchiveContents</ID>
+    <ID>ThrowsCount:ProjectArchiver.kt$ProjectArchiveIO$fun readStreaming( input: InputStream, limits: Limits = Limits(), mediaSink: (name: String, entry: BoundedEntry) -&gt; Long, ): String</ID>
+    <ID>ThrowsCount:ProjectArchiver.kt$ProjectArchiveIO$internal fun validateEntryName(rawName: String, seen: MutableSet&lt;String&gt;)</ID>
+    <ID>ThrowsCount:RoomProjectRepository.kt$RoomProjectRepository$private suspend fun persistUndoHistory(projectId: String)</ID>
+    <ID>UnusedPrivateMember:RoomProjectRepositoryFlushTest.kt$RoomProjectRepositoryFlushTest$private fun repoStoreWrites(@Suppress("UNUSED_PARAMETER") repo: RoomProjectRepository): Int</ID>
+  </CurrentIssues>
+</SmellBaseline>

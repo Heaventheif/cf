@@ -1,67 +1,35 @@
-# ISSUES — FS Media, ffmedia3 decoders variant
+# ClipForge — open issues
 
-Unresolved items only, grouped by category and sorted by severity; deferred and accepted items
-follow in their own table. Fields: component, exact path/symbol, evidence, severity (H/M/L),
-cause, status, next action. Closed items are archived in HISTORY.md.
+Grouped by category, newest first. Severity H / M / L. Every row carries component, path +
+symbol, evidence, expected behaviour, cause, status and next action (fields are merged in the
+short form where a value is obvious).
 
-## ENV
+## DEV — needs a device or emulator
 
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| ENV-1 | Build environment | No Android SDK, NDK, CMake, meson, ninja or full JDK in this sandbox. For the compile checks a platform 37.1 SDK and a JDK 21 were installed under `/tmp` (scratch only). | M | sandbox | OPEN (compile only) | Run the native build and device checks on a machine with NDK 28.2.13676358, CMake 3.22.1, `meson`/`ninja` (README). |
-| ENV-2 | `gradle/verification-metadata.xml` | A `--refresh-dependencies` run fails verification for `org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.3.21.pom`: recorded sha256 `35bbd365…`, the POM Maven Central serves today (JetBrains' Central cache and three mirrors agree) hashes `49e705db…`. Pre-existing, unrelated to this phase. | M | metadata recorded from a different copy of the file (e.g. the Plugin Portal) or stale | OPEN | Regenerate from a trusted repository (`./gradlew --write-verification-metadata sha256`) and review the diff. Compile checks here ran with `--dependency-verification=off` in scratch copies only; the delivered tree stays strict. |
-| ENV-3 | Network | Maven Central and the Gradle Plugin Portal answer HTTP 429 to this sandbox; the project's `mirrors.local` mirrors (Aliyun, Tencent, Huawei) serve the artifacts. | L | rate limit on the sandbox address | OPEN | Compile checks used the mirrors; `mirrors.local` is never part of the delivered tree. |
-
-## TEST
-
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| TEST-1 | `Tests/run-tests.py` | `Tests/README.md` describes the runner, the delivered source does not contain it (pre-existing). Without it the JVM tests of the package are not runnable as designed. | H | missing from the uploaded source | BLOCKED | Restore the runner from its origin. For this phase the 15 test sources of `Tests/tests/media/player` were compiled and the two decoder test classes run through a scratch overlay (`kotlinx-coroutines-test`, `media3-decoder-av1` and the Robolectric family added to the module in a scratch copy; VERIFICATION.md row 6); the other 12 classes were not run. |
-
-## NATIVE
-
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| NATIVE-1 | `ffmedia3/ffmedia3-*/src/main/jniLibs/` | No `libffmedia3_extractor.so`, `libffmedia3_audio.so`, `libffmedia3_video.so` exists in the source tree (they are build outputs). Until they are built, `PlayerFactory.isFfmpegAudioAvailable()` and `isFfmpegVideoAvailable()` answer false and the fallback gates stay closed. | H (feature not active) | native build not run here (ENV-1) | OPEN | `ffmedia3/scripts/fetch-native-sources.sh` then `ffmedia3/scripts/build-native.sh --ndk "$ANDROID_HOME/ndk/28.2.13676358" --features "extractor audio video" --with-dav1d`; then `scripts/check-page-alignment.sh`. |
+| ID | Sev | Component · path | Finding | Status · next action |
+|---|---|---|---|---|
+| DEV-01 | H | Editor layout · `feature/.../editor/EditorScreen.kt` (`BoxWithConstraints` → `EditorLayout.zoneHeight`) | The fixed-zone layout is only proven by arithmetic (`EditorLayoutTest`) and compilation; on-device zone heights, the letterboxed preview size and the tool-sheet body height on 360×640 and 411×891 phones are unobserved. Expected: the preview keeps one size in every mode and at least one lane stays visible. | OPEN — run on an Android 16 device/emulator at both sizes; record the measured dp values in `VERIFICATION.md`. |
+| DEV-02 | M | Tool strip · `editor/EditorToolStrip.kt` | Cells are `EditorLayout.stripCells`-wide (≥60dp) with one-line captions; Arabic captions ("استخراج الصوت…") may ellipsize in the strip and in add tiles (two lines allowed). | OPEN — check Arabic captions on device; shorten labels if any ellipsizes in the strip. |
+| DEV-03 | M | Preview overlays · `editor/PipHandleOverlay.kt` (`handlesVisible`), `EditorViewModel.tapLayerAtCanvasPoint` | JVM tests prove the tap rule's state changes; the gesture feel (tap vs. drag discrimination with the new tap-only layer) is unverified on a touchscreen. | OPEN — device check: tap a text/overlay layer → Transform opens with handles; tap the main video → selection only; tap empty lane → deselect. |
+| DEV-05 | M | Folded panels · `editor/panels/*` (`StudioCollapsibleSection`) | The fold / unfold behaviour is JVM verified on Robolectric; the folded headers' look, the accent dot and the body height of the three-segment text panel on a 360×640 phone are unobserved. | OPEN — device check: open Audio / Blend & mask / Trim on a small phone; every header visible without scrolling, the text panel's Text segment scrolls at most a little. |
+| DEV-04 | L | Modal sheets · `EditorToolStrip.kt` (`AddMediaSheet`, `ToolPickerSheet`) | `ModalBottomSheet` inset handling with edge-to-edge (targetSdk 36 enforces it) is unverified on device. | OPEN — device check: the add sheet clears the navigation bar; Back closes it. |
 
 ## BUG
 
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| BUG-1 | `media/player/.../engine/PlayerFactory.kt` `PitchRenderersFactory.buildTextRenderers` (pre-existing) | Media3's `DefaultRenderersFactory.createRenderers` passes one list to `buildVideoRenderers`, `buildAudioRenderers` and `buildTextRenderers`; the override wrapped `for (i in out.indices)`, so every video and audio renderer was wrapped in `OffsetTextRenderer`, whose `render()` shifts `positionUs` by the subtitle delay (up to ±30 s) for those renderers too. Found by `FfmpegDecoderWiringTest`: the platform renderers were no longer `MediaCodec*Renderer` instances. | H (a subtitle delay other than 0 also shifted the video/audio render position; the new FFmpeg renderers would have been hit as well) | off-by-oversight in the loop bounds | JVM VERIFIED (the fix wraps the renderers added by `super.buildTextRenderers` only; asserted by `FfmpegDecoderWiringTest`); the user-visible effect is a device matter | Device check: set a subtitle delay during video playback, expect subtitles to move and A/V to stay in sync (DEV-3). |
-
-## DEV
-
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| DEV-1 | `PlayerEngineHost.preferFfmpegFallback` / `PitchRenderersFactory` | Decoder failure → rebuild with `PREFER_FFMPEG` → FFmpeg decodes the track. Only compiled and unit-tested without native libraries; real decoding needs a device and jniLibs. | H | no device | OPEN | Device test: a 10-bit HEVC file on a device without Main 10, a DTS/TrueHD audio file, an AV1 file on the preferred path (libdav1d), and an item that leaves the fallback path (flags reset). |
-| DEV-2 | `PlayerFactory.create` (`FfmpegExtractorsFactory`) | Containers Media3 cannot sniff (AVI, WMV, RealMedia…) are read by FFmpeg's demuxer. Not exercised on a device. | M | no device | OPEN | Device test with an AVI and an WMV file, with a seek. |
-| DEV-3 | `PitchRenderersFactory.buildTextRenderers` / `OffsetTextRenderer` | Subtitle delay changes while a video plays: subtitles move, video and audio renderers are not wrapped any more (BUG-1). | M | no device | OPEN | Device test: set ±2 s and ±30 s delays during playback and while paused; compare with the behaviour before the fix. |
-
-## RISK
-
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| RISK-1 | `ffmedia3/scripts/build-native.sh` | The recipe runs with NDK 28.2.13676358 (script documents r26+; the library's own CI uses 27.2.12479018) and `--features "extractor audio video" --with-dav1d`. Not executed here. | M | toolchain differs from the library's tested one | UNCONFIRMED | Run the native build with the app's NDK and check 16 KiB alignment; run the library's host tests if they are available. |
-
-## DOC
-
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| DOC-1 | `README.md` | Four `<img src="docs/screenshots/*.jpg">` refer to files that are not in the delivered source (pre-existing). | L | screenshots not uploaded | OPEN | Add `docs/screenshots/` or drop the links. |
-| DOC-2 | `ffmedia3/README.md` | Describes the whole upstream library (aggregate module, libass, publishing, all ABIs) including what is not vendored here. | L | kept verbatim as the library's own documentation | ACCEPTED | ARCHITECTURE.md states the vendored subset; prune the README only if the library copy is forked. |
+| ID | Sev | Component · path | Finding | Status · next action |
+|---|---|---|---|---|
+| BUG-01 | H | Transform panel · `editor/panels/TransformPanel.kt` (`live()`) | Evidence: `live()` built a fresh `Transform` (crop = full frame, flip = false) for every slider drag and the reset, so moving a cropped clip committed a transform that lost its crop and flip. Expected: sliders change only what they show. Cause: constructor defaults. | IMPLEMENTED, JVM VERIFIED (`PanelRoundFixesTest` 7/7 after the change) — a device check of a cropped PiP clip stays open under DEV-03. |
 
 ## DEBT
 
-| ID | Component / path | Evidence | Sev | Cause | Status | Next action |
-|---|---|---|---|---|---|---|
-| DEBT-1 | `media/player/.../service/TranscodeForegroundService.kt` | The Media3 Transformer keeps the platform decoders; FFMedia3 provides ExoPlayer renderers only, so the transcode path is unchanged. | L | scope | ACCEPTED | Revisit if FFMedia3 offers a transformer decoder factory. |
-| DEBT-2 | `PlayerEngineHost.rebuildPlayer` | A decoder switch rebuilds the player (snapshot and restore); FFMedia3's runtime `DecoderModes` could switch in place. | L | keeps the established rebuild mechanism | ACCEPTED | Separate change unit if the rebuild cost ever shows. |
+| ID | Sev | Component · path | Finding | Status · next action |
+|---|---|---|---|---|
+| DEBT-01 | L | Resources · `feature/src/main/res/values*/strings.xml` | Closed in pass 2: `view_options`, `add_pip`, `add_music_from_device` and `import_srt_vtt` were removed once unreferenced. | CLOSED (no code change beyond the removal) — archive at phase end. |
+| DEBT-02 | L | Formatting · pre-existing editor files | The seven pre-existing files touched this phase failed the ktfmt check before the change and still do (project policy: advisory). | OPEN — reformat in a separately scoped formatting unit. |
+| DEBT-03 | L | Layout · landscape / tablets | `EditorLayout` targets portrait phones; in landscape the zone falls to its 208dp minimum and the preview becomes short. | OPEN — decide whether the editor should lock portrait or get a two-pane layout. |
 
-## Deferred and accepted
+## TEST
 
-| ID | Accepted by | Reason |
-|---|---|---|
-| DOC-2 | this phase | the library's README stays as shipped |
-| DEBT-1 | this phase | outside the requested decoder wiring |
-| DEBT-2 | this phase | existing fallback design is preserved |
+| ID | Sev | Component · path | Finding | Status · next action |
+|---|---|---|---|---|
+| TEST-01 | L | Editor UI · `Tests/feature/test/.../editor/` | No Compose UI test drives the strip / add sheet / "More" grid or the text panel's three segments (panels' folded sections are covered by `PanelSectionsTest`). | OPEN — add a Robolectric compose test that selects a clip and asserts the strip's cells by label. |

@@ -1,0 +1,21 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>LoopWithTooManyJumpStatements:SubtitleParser.kt$SubtitleParser$while</ID>
+    <ID>MaxLineLength:TextCommands.kt$ImportSubtitlesCommand$project.timeline.subtitleTracks.map { if (it.id == trackId) existing.copy(clips = (existing.clips + clips).sortedBy { c -&gt; c.timelineStartUs }) else it }</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand$is app.clipforge.core.model.project.AudioClip -&gt; copy(id = id, sourceInUs = sourceInUs, sourceOutUs = sourceOutUs, timelineStartUs = timelineStartUs)</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand$is app.clipforge.core.model.project.OverlayClip -&gt; copy(id = id, sourceInUs = sourceInUs, sourceOutUs = sourceOutUs, timelineStartUs = timelineStartUs)</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand$is app.clipforge.core.model.project.TextClip -&gt; copy(id = id, sourceInUs = sourceInUs, sourceOutUs = sourceOutUs, timelineStartUs = timelineStartUs)</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand.Companion$t.copy(clips = t.clips.flatMap { c -&gt; if (c.id == removedId) replacements.filterIsInstance&lt;VideoClip&gt;() else listOf(c) })</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand.Companion$t.copy(clips = t.clips.flatMap { c -&gt; if (c.id == removedId) replacements.filterIsInstance&lt;app.clipforge.core.model.project.AudioClip&gt;() else listOf(c) })</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand.Companion$t.copy(clips = t.clips.flatMap { c -&gt; if (c.id == removedId) replacements.filterIsInstance&lt;app.clipforge.core.model.project.OverlayClip&gt;() else listOf(c) })</ID>
+    <ID>MaxLineLength:TimelineCommands.kt$SplitClipCommand.Companion$t.copy(clips = t.clips.flatMap { c -&gt; if (c.id == removedId) replacements.filterIsInstance&lt;app.clipforge.core.model.project.TextClip&gt;() else listOf(c) })</ID>
+    <ID>SwallowedException:SessionAutosaveCoordinatorTest.kt$SessionAutosaveCoordinatorTest$e: java.io.IOException</ID>
+    <ID>TooManyFunctions:ProjectRepository.kt$ProjectRepository</ID>
+    <ID>UnusedPrivateProperty:AudioCommands.kt$DetachAudioCommand$val source = project.mediaSources.videos.firstOrNull { it.id == video.sourceRef } ?: return project // no source info → cannot detach</ID>
+    <ID>UnusedPrivateProperty:Round2RegressionTest.kt$Round2RegressionTest$val aId = withA.timeline.videoTracks.first().clips.first().id</ID>
+    <ID>UnusedPrivateProperty:SessionAutosaveCoordinator.kt$SessionAutosaveCoordinator$private val now: () -&gt; Long = { System.currentTimeMillis() }</ID>
+    <ID>UnusedPrivateProperty:SubtitleWorkflowTest.kt$SubtitleWorkflowTest$val before = s.project</ID>
+  </CurrentIssues>
+</SmellBaseline>

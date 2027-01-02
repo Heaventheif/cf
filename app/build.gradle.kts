@@ -1,156 +1,75 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
 }
 
-// The release workflow reads these two lines and passes -PreleaseRevision=N.
-val baseVersionName = "1.8.4"
-val baseVersionCode = 41
-val releaseRevision = providers.gradleProperty("releaseRevision").orNull?.toInt() ?: 0
-require(releaseRevision in 0..99) { "releaseRevision must be between 0 and 99" }
-
 android {
-    namespace = "app.player"
-
-    compileSdk = 37
-    compileSdkMinor = 1
+    namespace = "app.clipforge"
+    compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.player"
-        minSdk = 26
-        targetSdk = 37
-        versionCode = baseVersionCode * 100 + releaseRevision
-        versionName = if (releaseRevision == 0) baseVersionName else "$baseVersionName.$releaseRevision"
-
-        // Match :media:audio-dsp packaging so debug APKs keep ARM native libs
-        // (libpitchshift.so + the AV1 decoder) on physical devices.
-        val abiOnly = providers.gradleProperty("abiOnly").orNull
-            ?.split(",")?.map { it.trim() }
-        ndk {
-            abiFilters += (abiOnly ?: listOf("arm64-v8a", "armeabi-v7a"))
-        }
-    }
-
-    packaging {
-        jniLibs { useLegacyPackaging = false }
-    }
-
-    androidResources {
-        localeFilters += listOf("ar", "en")
-    }
-
-    val ksPath = System.getenv("KEYSTORE_PATH")
-    val hasSigning = ksPath != null && System.getenv("KEYSTORE_PASSWORD") != null &&
-        System.getenv("KEY_ALIAS") != null && System.getenv("KEY_PASSWORD") != null
-    if (hasSigning) {
-        signingConfigs {
-            create("release") {
-                storeFile = file(ksPath!!)
-                storePassword = System.getenv("KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("KEY_ALIAS")
-                keyPassword = System.getenv("KEY_PASSWORD")
-            }
-        }
+        applicationId = "app.clipforge"
+        minSdk = 36
+        targetSdk = 36
+        versionCode = 32
+        versionName = "3.2"
     }
 
     buildTypes {
-        debug {
-
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
-
-            // Only add the emulator ABI when no explicit abiOnly filter is requested.
-            if (providers.gradleProperty("abiOnly").orNull == null) {
-                ndk { abiFilters += "x86_64" }
-            }
-        }
         release {
-
+            // R8 drops unused code (material-icons-extended alone is huge without it).
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (hasSigning) signingConfig = signingConfigs.getByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     buildFeatures {
         compose = true
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        buildConfig = true
     }
 
     lint {
-
+        // The app module is lint-clean; keep it that way (Phase 4.4: CI gate).
         abortOnError = true
-        baseline = file("lint-baseline.xml")
-        checkReleaseBuilds = true
     }
+
+    sourceSets.getByName("test").kotlin.srcDirs("$rootDir/Tests/app/test/kotlin")
+}
+
+kotlin {
+    jvmToolchain(21)
 }
 
 dependencies {
+    // The composition root wires :data + :media + :feature + :core-ui.
+    implementation(project(":data"))
+    implementation(project(":media"))
+    implementation(project(":feature"))
+    implementation(project(":core-ui"))
+    implementation(project(":core-model"))
 
-    implementation(project(":core:model"))
-    implementation(project(":core:common"))
-    implementation(project(":core:android"))
-    implementation(project(":core:design"))
-    implementation(project(":core:ui"))
-    implementation(project(":core:database"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
 
-    implementation(project(":data:prefs"))
-    implementation(project(":data:online"))
-    implementation(project(":data:library"))
+    val composeBom = platform(libs.androidx.compose.bom)
+    implementation(composeBom)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.material3)
 
-    implementation(project(":media:audio-dsp"))
-
-    implementation(project(":media:player-client"))
-    implementation(project(":media:subtitle"))
-    implementation(project(":media:player"))
-
-    implementation(project(":feature:player-video"))
-    implementation(project(":feature:about"))
-    implementation(project(":feature:settings"))
-    implementation(project(":feature:history"))
-    implementation(project(":feature:library"))
-    implementation(project(":feature:player-audio"))
-    implementation(project(":domain:library"))
-    implementation(project(":domain:playback"))
-    implementation(project(":domain:subtitles"))
-    implementation(project(":domain:settings"))
-
-    implementation(platform(libs.compose.bom))
-    implementation(libs.compose.material3)
-    implementation(libs.compose.ui)
-    implementation(libs.compose.foundation)
-    implementation(libs.activity.compose)
-    implementation(libs.core.ktx)
-    implementation(libs.appcompat)
-    implementation(libs.lifecycle.runtime.compose)
-    implementation(libs.lifecycle.viewmodel.compose)
-    implementation(libs.coroutines.android)
-
-    implementation(libs.media3.decoder.av1)
-
-    implementation(libs.profileinstaller)
-
-    constraints {
-        implementation(libs.guava) {
-            because("GHSA-xxph-c9ww-hj94: uncontrolled memory allocation in " +
-                    "CompactHashMap deserialization; fixed in 33.8.0-android")
-        }
-    }
-
-}
-
-composeCompiler {
-    stabilityConfigurationFiles.add(
-        rootProject.layout.projectDirectory.file("gradle/compose_stability.conf")
-    )
-
-    if (project.hasProperty("composeCompilerReports")) {
-        metricsDestination = layout.buildDirectory.dir("compose_metrics")
-        reportsDestination = layout.buildDirectory.dir("compose_metrics")
-    }
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

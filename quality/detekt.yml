@@ -1,0 +1,65 @@
+build:
+  maxIssues: 0   # no NEW issues beyond the baseline
+
+complexity:
+  LongMethod:
+    active: true
+    threshold: 220        # existing long export/editor functions exceed lower values; baseline holds them
+  LongParameterList:
+    active: true
+    functionThreshold: 12  # Android constructors (ExportRepository.get, ProjectImporter) sit at 8-10
+    constructorThreshold: 10
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 40
+    thresholdInClasses: 40
+  LargeClass:
+    active: true
+    threshold: 1500       # Phase 1.3 burn-down: EditorViewModel decomposed to ~1460 lines (TransformEffectController + TrackCaptionController extracted); next stop 1200
+  CyclomaticComplexMethod:
+    active: true
+    threshold: 32
+
+style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+  MagicNumber:
+    active: false          # numeric constants are pervasive in the media/timeline math (µs, fps, frame counts)
+  ReturnCount:
+    active: true
+    max: 12
+  UnusedPrivateMember:
+    active: true
+  WildcardImport:
+    active: true           # re-enabled 2026-12-30: the code base uses none, so the rule costs nothing and keeps that true
+
+naming:
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    active: true
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false          # runCatching/catch(Exception) is deliberate at the Android I/O boundaries
+  SwallowedException:
+    active: true
+  InstanceOfCheckForException:
+    active: false
+
+empty-blocks:
+  # Re-enabled 2026-12-30. detekt scans src/main/kotlin only (root build.gradle.kts), so the
+  # test doubles this rule was once disabled for were never in its scope — the exemption only
+  # silenced production code. Empty OVERRIDE stubs (no-op listener callbacks) stay allowed.
+  EmptyFunctionBlock:
+    active: true
+    ignoreOverridden: true
+
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  RedundantSuspendModifier:
+    active: true

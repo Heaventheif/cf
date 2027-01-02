@@ -1,37 +1,28 @@
--dontwarn org.checkerframework.**
--dontwarn com.google.errorprone.annotations.**
--dontwarn javax.annotation.**
--dontwarn kotlinx.coroutines.debug.**
--dontwarn org.slf4j.**
+# ClipForge release rules (P4). Keep conservative; R8 full mode handles the rest.
 
--keepclassmembers enum app.player.** {
+# kotlinx-serialization: keep generated serializers.
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.**
+-keepclassmembers class kotlinx.serialization.json.** { *** Companion; }
+-keepclasseswithmembers class ** { kotlinx.serialization.KSerializer serializer(...); }
+-keep,includedescriptorclasses class app.clipforge.**$$serializer { *; }
+-keepclassmembers class app.clipforge.** { *** Companion; }
+-keepclasseswithmembers class app.clipforge.** { kotlinx.serialization.KSerializer serializer(...); }
+
+# Enum constants are persisted BY NAME (AppSettings.ThemeMode / PreviewQuality / PerformanceMode,
+# MediaKind, BlendMode, FadeShape, every LenientEnumSerializer) and read back with valueOf();
+# a renamed constant would read as unknown. Explicit, so this does not depend on R8's default.
+-keepclassmembers enum app.clipforge.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
+    <fields>;
 }
 
--keep class app.player.core.database.*Entity { *; }
--dontwarn androidx.room.paging.**
+# Room entities/DAOs are reflected at runtime.
+-keep class app.clipforge.data.db.** { *; }
 
--keep class androidx.media3.decoder.av1.Libdav1dVideoRenderer { *; }
--keep class androidx.media3.decoder.av1.Dav1dLibrary { *; }
--keep class androidx.media3.decoder.av1.Dav1dDecoder { *; }
+# Media3 keeps its own consumer rules; belt-and-braces for Transformer callbacks.
+-keep class androidx.media3.transformer.** { *; }
 
--keepclasseswithmembernames class * {
-    native <methods>;
-}
-
--assumenosideeffects class android.util.Log {
-    public static int v(...);
-    public static int d(...);
-    public static int i(...);
-}
-
--keepattributes SourceFile,LineNumberTable
-
--renamesourcefileattribute SourceFile
-
--keep class app.player.media.dsp.PitchShiftNative { *; }
-
--keep class androidx.media3.decoder.VideoDecoderOutputBuffer { *; }
--keep class androidx.media3.decoder.DecoderOutputBuffer { *; }
--keep class androidx.media3.decoder.Buffer { *; }
+# Room: generated *_Impl classes are instantiated by reflection.
+-keep class * extends androidx.room.RoomDatabase { *; }

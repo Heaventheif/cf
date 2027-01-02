@@ -1,18 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ClipForge — intentional Android backup / data-extraction policy (API 31+; the app's
+     minSdk is 36, so android:fullBackupContent would be dead config and is deliberately
+     NOT declared — dataExtractionRules replaces it on every device we support).
 
+     files/projects      project JSON files (+ .bak) and project cover thumbnails
+     files/imported      media of imported .clipforge archives and link downloads
+     files/stickers      cut-outs the user made
+     files/datastore     app settings (clipforge_settings.preferences_pb)
+     databases/          Room database (project index + undo history)
+     cache/              export_*.mp4 / export_mix_*.wav encode temps, cover-thumbs,
+                         timeline-thumbs and filmstrip disk caches (all regenerable)
+     code_cache/         runtime-generated code
+
+     CLOUD BACKUP and DEVICE TRANSFER differ on purpose. Cloud backup is capped at 25 MB per
+     app and uploads NOTHING of an app above it, so files/imported (videos, often gigabytes)
+     is excluded there: without this rule one imported video silently disabled the backup of
+     every project file. A device-to-device transfer has no such cap and carries the media. -->
 <data-extraction-rules>
     <cloud-backup>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
+        <exclude domain="file" path="imported" />
+        <exclude domain="root" path="cache" />
+        <exclude domain="root" path="code_cache" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
+        <exclude domain="root" path="cache" />
+        <exclude domain="root" path="code_cache" />
     </device-transfer>
 </data-extraction-rules>

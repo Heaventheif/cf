@@ -1,45 +1,51 @@
-# fs_media 1.8.4 test package
+# ClipForge tests
 
-This package holds the JVM unit tests for the fs_media source tree. The source
-tree contains no `src/test` folders and no test dependencies.
+All project tests live under this folder. Module build files point their `test` (and
+`:media` `androidTest`) Kotlin source sets here; nothing is kept in `src/test` or
+`src/androidTest`.
 
 ## Layout
 
-- `tests/<module>/src/test/...` — test sources for each module.
-- `tests/ffmedia3/<module>/src/test/...` — the unit tests of the vendored FFMedia3
-  modules, kept here from the library's own `src/test` folders.
-- `manifest.json` — source version, package version, and SHA-256 hashes of the
-  build files the tests were written for.
-- `run-tests.py` — checks the version and hashes, copies the source to a temporary
-  folder, overlays the tests and test-only Gradle configuration there, and runs
-  the requested test tasks.
+| Path | Covers |
+|---|---|
+| `Tests/core-model/test/kotlin` | Pure Kotlin model, commands, serialization, subtitles |
+| `Tests/core-ui/test/kotlin` | Shared Compose components and theme |
+| `Tests/media/test/kotlin` | Preview/export GL engine, audio, muxers, codecs |
+| `Tests/media/androidTest/kotlin` | On-device GL/export instrumentation tests |
+| `Tests/data/test/kotlin` | Room repository, storage, archiver, permissions |
+| `Tests/feature/test/kotlin` | Editor, panels, playback, export UI flow |
+| `Tests/app/test/kotlin` | Application smoke and language persistence |
 
-The source tree is never changed by the runner.
+## Running
 
-## Run
+Use the runner from the project root:
 
-Requirements: Python 3.10+, a JDK compatible with the project, and an Android SDK
-with the compile SDK installed. Set `JAVA_HOME` and `ANDROID_HOME` if they are not
-already in the environment.
-
-```sh
-python3 run-tests.py --source /path/to/fs_media
-python3 run-tests.py --source /path/to/fs_media-1.8.4.zip
-python3 run-tests.py --source /path/to/fs_media --module core/model --module data/library
+```bash
+python3 Tests/run-tests.py                       # all JVM suites, one module at a time
+python3 Tests/run-tests.py --modules data        # one module
+python3 Tests/run-tests.py --tests 'app.clipforge.data.archive.ProjectArchiverTest'
+python3 Tests/run-tests.py --modules feature --iterations 5 --tests '...'
+python3 Tests/run-tests.py --compile-androidtest  # compile instrumentation tests only
 ```
 
-The runner exits with code 2 and a clear message when the source version or any
-build-file hash differs from `manifest.json`. In that case, update the test
-package before using its results. The runner stops on a Gradle failure and
-returns Gradle's exit code.
+The runner invokes the Gradle wrapper with `--no-daemon`, deletes the module's previous
+`test-results` XML before each run so counts always come from the run just executed,
+and prints `tests / failures / errors / skipped` parsed from that XML.
 
-The runner script itself is not part of the package as shipped in this source tree
-(see documents/ISSUES.md TEST-1); until it is restored the JVM tests are BLOCKED.
+Environment variables `JAVA_HOME` and `ANDROID_HOME` must point at a JDK 21 and an
+Android SDK with platform 36. Optional arguments `--init-script <file>` and
+`--aapt2 <path>` are passed to Gradle for hosts whose native tooling differs from
+x86_64 Linux (for example an aarch64 host with an ARM aapt2 binary and a Gradle init
+script that selects Robolectric LEGACY graphics and disables conscrypt). Those host
+workarounds are NOT required on a normal x86_64 CI host and are not checked in.
 
-## Covered modules
+## Environment limits
 
-`app`, `core/model`, `core/database`, `data/library`, `data/online`, `data/prefs`,
-`feature/library`, `feature/player-audio`, `feature/player-video`, `feature/settings`,
-`media/audio-dsp`, `media/player-client`, `media/player`, and `media/subtitle`, plus the
-vendored modules `ffmedia3/ffmedia3-common`, `ffmedia3/ffmedia3-extractor`,
-`ffmedia3/ffmedia3-audio`, and `ffmedia3/ffmedia3-video` (the library's own unit tests).
+- Robolectric native runtime supports Linux x86_64, macOS x86_64/aarch64 and Windows
+  x86_64. On Linux aarch64 the default graphics mode fails to load; a host init script
+  can set `robolectric.graphicsMode=LEGACY`, `robolectric.sqliteMode=LEGACY` and
+  `robolectric.conscryptMode=OFF`. Room/SQLite tests still need the sqlite4java native
+  library, which is not published for Linux aarch64, so those tests remain blocked on
+  such a host and must be recorded as `BLOCKED` (environment), never as a pass.
+- `Tests/media/androidTest` needs a connected device or emulator. Without one, compile
+  them with `--compile-androidtest` and record them as `NOT RUN`.
